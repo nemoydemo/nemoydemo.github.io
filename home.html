@@ -108,7 +108,7 @@ function previewImages(event) {
 // ✅ Get random word + definition
 async function getRandomWord() {
   try {
-    const res = await fetch("https://random-word-api.vercel.app/api?count=1");
+    const res = await fetch("https://random-word-api.herokuapp.com/word");
     const data = await res.json();
     currentWord = data[0];
     document.getElementById("wordBox").textContent = currentWord;
