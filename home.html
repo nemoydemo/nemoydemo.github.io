@@ -14,6 +14,7 @@
     .history { margin-top: 40px; text-align: left; max-width: 700px; margin-left: auto; margin-right: auto; }
     .entry { border-bottom: 1px solid #ddd; padding: 10px 0; }
     .entry strong { display: block; margin-bottom: 5px; }
+    .entry > strong + div, .entry p { white-space: pre-wrap; }
 
     #imagePreview img, .commentImagePreview img {
       width: 100px;
@@ -52,7 +53,7 @@
     <label for="nameSelect"><strong>Who are you?</strong></label>
     <select id="nameSelect">
       <option value="Selene">Selene</option>
-      <option value="Angelica">Angélica</option>
+      <option value="Angélica">Angélica</option>
     </select>
 
     <textarea id="responseInput" placeholder="Write your thoughts..."></textarea>
@@ -83,6 +84,16 @@ const db = firebase.firestore();
 
 let currentWord = "";
 let selectedImages = [];
+
+// ✅ Titles, bold and italic for posts + comments
+function formatText(t) {
+  return (t || "")
+    .replace(/^### +(.+)\n?/gm, "<h4>$1</h4>")
+    .replace(/^## +(.+)\n?/gm, "<h3>$1</h3>")
+    .replace(/^# +(.+)\n?/gm, "<h2>$1</h2>")
+    .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
+    .replace(/\*(\S.*?)\*/g, "<i>$1</i>");
+}
 
 // ✅ Preview & store base64 images for responses
 function previewImages(event) {
@@ -205,7 +216,7 @@ function addCommentBox(docId, entryDiv) {
     snapshot.forEach(c => {
       const data = c.data();
       const p = document.createElement("p");
-      p.innerHTML = `<em>${data.name}:</em> ${data.text}`;
+      p.innerHTML = `<em>${data.name === "Angelica" ? "Angélica" : data.name}:</em> ${formatText(data.text)}`;
       const delBtn = document.createElement("button");
       delBtn.textContent = "☒";
       delBtn.className = "delete-btn";
@@ -264,8 +275,8 @@ function loadHistory() {
       const div = document.createElement("div");
       div.className = "entry";
 
-      let html = `<strong>${data.word} – ${data.name}</strong>`;
-      if (data.text) html += `<div>${data.text}</div>`;
+      let html = `<strong>${data.word} – ${data.name === "Angelica" ? "Angélica" : data.name}</strong>`;
+      if (data.text) html += `<div>${formatText(data.text)}</div>`;
       if (data.images?.length) {
         html += `<div>${data.images.map(src => `<img src="${src}" style="width:100px;margin:4px;border-radius:6px;">`).join("")}</div>`;
       }
